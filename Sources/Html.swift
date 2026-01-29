@@ -2571,14 +2571,13 @@ public struct Label<Content: View>: Tag {
 	public var attributes: [Attribute]
 	public var body: Content
 
-	public init(@TagBuilder content: () -> Content) {
-		self.attributes = []
+	public init(`for`: String? = nil, @TagBuilder content: () -> Content) {
+        if let `for` {
+		    self.attributes = [.valued("for", `for`)]
+        } else {
+            self.attributes = []
+        }
 		self.body = content()
-	}
-
-	public consuming func `for`(_ content: String) -> Self {
-		self.attributes.append(.valued("for", content))
-		return self
 	}
 }
 
@@ -2594,6 +2593,7 @@ public struct Label<Content: View>: Tag {
 ///     .required()
 /// ```
 public struct Input: Tag {
+    // TODO: 
 	/// Types of input controls.
 	public enum InputType: String {
 		/// Button with no default behavior

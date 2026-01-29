@@ -58,7 +58,7 @@ Add Rain to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/yourusername/Rain.git", from: "1.0.0")
+    .package(url: "https://github.com/zuzmuz/Rain.git", branch: "main")
 ]
 ```
 
@@ -77,13 +77,9 @@ import Rain
 let page = Html {
     Head {
         Title { "My First Page" }
-        Meta().charset("UTF-8")
-        Meta()
-            .name("viewport")
-            .content("width=device-width, initial-scale=1.0")
-        Link()
-            .rel("stylesheet")
-            .href("styles.css")
+        Meta(charset: "UTF-8")
+        Meta(name: "viewport", content: "width=device-width, initial-scale=1.0")
+        Link(rel: "stylesheet", href: "styles.css")
     }
     Body {
         H1 { "Welcome!" }
@@ -147,8 +143,7 @@ struct UserGreeting: View {
                     .onclick("logout()")
             } else {
                 P { "Please sign in" }
-                A { "Login" }
-                    .href("/login")
+                A(href: "/login") { "Login" }
             }
         }
     }
@@ -167,8 +162,7 @@ struct TodoList: View {
         Ul {
             Foreach(todos) { todo in
                 Li {
-                    Input()
-                        .type("checkbox")
+                    Input(type: "checkbox")
                         .checked(todo.completed)
                     Span { todo.title }
                 }
@@ -187,10 +181,8 @@ Build forms with type safety:
 ```swift
 Form {
     Div {
-        Label { "Email" }
-            .for("email")
-        Input()
-            .type(.email)
+        Label(for: "email") { "Email" }
+        Input(type: .email)
             .id("email")
             .name("email")
             .required()
@@ -198,10 +190,8 @@ Form {
     .class("form-group")
 
     Div {
-        Label { "Password" }
-            .for("password")
-        Input()
-            .type(.password)
+        Label(for: "password") { "Password" }
+        Input(type: .password)
             .id("password")
             .name("password")
             .required()
@@ -243,49 +233,6 @@ Table {
 
 ## Advanced Usage
 
-### Custom Tags
-
-Create custom tag types for specialized elements:
-
-```swift
-struct Card<Content: View>: Tag {
-    static var tag: String { "div" }
-    var attributes: [Attribute] = []
-
-    let title: String
-    let footer: String?
-    @TagBuilder var content: () -> Content
-
-    var body: some View {
-        Div {
-            Div {
-                H3 { title }
-            }
-            .class("card-header")
-
-            Div {
-                content()
-            }
-            .class("card-body")
-
-            if let footer {
-                Div {
-                    P { footer }
-                }
-                .class("card-footer")
-            }
-        }
-        .class("card")
-    }
-}
-
-// Usage
-Card(title: "User Profile", footer: "Last updated: Today") {
-    P { "User information..." }
-    Button { "Edit Profile" }
-}
-```
-
 ### Nested Components
 
 Compose complex UIs from simple building blocks:
@@ -298,13 +245,13 @@ struct Layout<Content: View>: View {
         Html {
             Head {
                 Title { "My App" }
-                Link().rel("stylesheet").href("/app.css")
+                Link(rel: "stylesheet", href: "/app.css")
             }
             Body {
                 Header {
                     Nav {
-                        A { "Home" }.href("/")
-                        A { "About" }.href("/about")
+                        A(href: "/") { "Home" }
+                        A(href: "/about") { "About" }
                     }
                 }
                 Main {
@@ -324,40 +271,6 @@ struct HomePage: View {
             H1 { "Welcome Home" }
             P { "This is the homepage." }
         }
-    }
-}
-```
-
-### Semantic HTML
-
-Rain encourages semantic HTML5:
-
-```swift
-Article {
-    Header {
-        H1 { "Article Title" }
-        Time { "January 29, 2024" }
-            .datetime("2024-01-29")
-        Address {
-            A { "Author Name" }
-                .href("mailto:author@example.com")
-        }
-    }
-
-    Section {
-        H2 { "Introduction" }
-        P { "Article introduction..." }
-    }
-
-    Section {
-        H2 { "Main Content" }
-        P { "Article content..." }
-    }
-
-    Footer {
-        P { "Tags: " }
-        A { "#swift" }.href("/tags/swift")
-        A { "#html" }.href("/tags/html")
     }
 }
 ```
@@ -458,36 +371,6 @@ swift package generate-documentation
 
 Or view Quick Help in Xcode by Option+Clicking on any type.
 
-## Comparison with Other Approaches
-
-### String Concatenation ❌
-```swift
-let html = "<html><body><h1>" + title + "</h1></body></html>"
-// No type safety, error-prone, hard to maintain
-```
-
-### String Interpolation ❌
-```swift
-let html = """
-<html>
-    <body>
-        <h1>\(title)</h1>
-    </body>
-</html>
-"""
-// Better but still no validation, easy to make mistakes
-```
-
-### Rain ✅
-```swift
-Html {
-    Body {
-        H1 { title }
-    }
-}
-// Type-safe, composable, validated at compile time
-```
-
 ## Performance
 
 Rain is designed for server-side rendering and static site generation where clarity and correctness are prioritized. The `render()` method produces clean HTML strings efficiently through string concatenation.
@@ -497,34 +380,9 @@ For high-performance scenarios, consider:
 - Streaming responses for large documents
 - Pre-rendering static content at build time
 
-## Requirements
-
-- Swift 5.9+
-- macOS 13.0+ / Linux / Windows (Swift toolchain required)
-
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
-
-### Development Setup
-
-1. Clone the repository
-```bash
-git clone https://github.com/yourusername/Rain.git
-cd Rain
-```
-
-2. Open in Xcode or your preferred editor
-```bash
-open Package.swift
-```
-
-3. Make your changes and add tests
-
-4. Run tests
-```bash
-swift test
-```
 
 ## Roadmap
 
