@@ -31,8 +31,15 @@ public protocol View {
 	func render() -> String
 }
 
+/// HTML attribute representation supporting valued and boolean attributes.
+///
+/// Use this enum to represent HTML attributes in their two forms:
+/// - Valued attributes like `class="container"` or `href="/path"`
+/// - Boolean attributes like `disabled` or `checked`
 public enum Attribute {
+	/// An attribute with a key-value pair, e.g., `class="header"`
 	case valued(String, String)
+	/// A boolean attribute with just a key, e.g., `disabled`
 	case boolean(String)
 }
 
@@ -45,7 +52,15 @@ extension View {
 	public var isEmpty: Bool { false }
 }
 
+/// A protocol representing HTML tags with a specific tag name.
+///
+/// Conforming types represent concrete HTML elements like `div`, `p`, `span`, etc.
+/// The `tag` property specifies the HTML tag name that will be rendered.
+///
+/// Most HTML elements conform to this protocol and automatically gain rendering
+/// capabilities through the default implementation.
 public protocol Tag: View {
+	/// The HTML tag name (e.g., "div", "p", "span")
 	static var tag: String { get }
 }
 
@@ -126,11 +141,21 @@ public enum TagBuilder {
 	}
 }
 
+/// A view that renders nothing.
+///
+/// Use `EmptyView` as a placeholder when a view is required but you don't want to render any content.
+/// This is commonly used in conditional rendering scenarios.
 public struct EmptyView: View {
 	public var body: Never { fatalError() }
 	public func render() -> String { "" }
 }
 
+/// A view that renders multiple child views in sequence.
+///
+/// `TupleView` is automatically created by result builders when you have multiple views
+/// in a tag's content. You typically don't create this type directly.
+///
+/// The rendered output is the concatenation of all child views in order.
 public struct TupleView<each Content: View>: View {
 	// Store the actual tag instances
 	let content: (repeat each Content)
@@ -150,8 +175,17 @@ public struct TupleView<each Content: View>: View {
 	}
 }
 
+/// A view that conditionally renders one of two possible views.
+///
+/// `ConditionalView` is automatically created by result builders when using
+/// if-else statements in view content. You typically don't create this type directly.
+///
+/// The view renders either the first or second content based on the condition evaluated
+/// at the time of view creation.
 public enum ConditionalView<TrueContent: View, FalseContent: View>: View {
+	/// The view to render when the condition is true
 	case first(TrueContent)
+	/// The view to render when the condition is false
 	case second(FalseContent)
 
 	public var body: Never { fatalError() }
@@ -166,7 +200,19 @@ public enum ConditionalView<TrueContent: View, FalseContent: View>: View {
 	}
 }
 
-
+/// A view that renders content for each element in a collection.
+///
+/// Use `Foreach` to iterate over a collection and generate views dynamically.
+/// Similar to SwiftUI's `ForEach`, it requires either identifiable elements or
+/// an explicit key path for identification.
+///
+/// ```swift
+/// Ul {
+///     Foreach(items) { item in
+///         Li { item.name }
+///     }
+/// }
+/// ```
 public struct Foreach<Data, ID, Content>: View
 where Data: RandomAccessCollection, ID: Hashable, Content: View {
 	public var data: Data
@@ -174,6 +220,10 @@ where Data: RandomAccessCollection, ID: Hashable, Content: View {
 	private var id: KeyPath<Data.Element, ID>
 	public var body: Never { fatalError() }
 
+	/// Creates a Foreach view for identifiable elements.
+	/// - Parameters:
+	///   - data: The collection of data to iterate over
+	///   - content: A closure that creates a view for each element
 	public init(
 		_ data: Data,
 		@TagBuilder content: @escaping (Data.Element) -> Content
@@ -183,6 +233,11 @@ where Data: RandomAccessCollection, ID: Hashable, Content: View {
 		self.content = content
 	}
 
+	/// Creates a Foreach view with an explicit identity key path.
+	/// - Parameters:
+	///   - data: The collection of data to iterate over
+	///   - id: A key path to a unique identifier for each element
+	///   - content: A closure that creates a view for each element
 	public init(
 		_ data: Data,
 		id: KeyPath<Data.Element, ID>,
@@ -198,6 +253,21 @@ where Data: RandomAccessCollection, ID: Hashable, Content: View {
 	}
 }
 
+/// Result builder for constructing HTML document structure.
+///
+/// This specialized builder enforces that HTML documents contain exactly one `Head`
+/// followed by one `Body` element, matching the HTML5 specification.
+///
+/// ```swift
+/// Html {
+///     Head {
+///         Title { "My Page" }
+///     }
+///     Body {
+///         P { "Hello, World!" }
+///     }
+/// }
+/// ```
 @resultBuilder
 public enum HtmlTagBuilder {
 
@@ -224,6 +294,21 @@ public enum HtmlTagBuilder {
 }
 // MARK: - Document Structure
 
+/// HTML document root element.
+///
+/// The `Html` element represents the root of an HTML document and automatically
+/// includes the DOCTYPE declaration when rendered.
+///
+/// ```swift
+/// Html {
+///     Head {
+///         Title { "My Website" }
+///     }
+///     Body {
+///         H1 { "Welcome" }
+///     }
+/// }
+/// ```
 public struct Html<Content: View>: Tag {
 	public static var tag: String { "html" }
 	public var attributes: [Attribute]
@@ -643,6 +728,18 @@ extension Tag {
 	}
 }
 
+/// Result builder for constructing HTML head content.
+///
+/// This builder restricts content to valid head elements only: `Title`, `Base`,
+/// `Link`, `Style`, `Meta`, `Script`, `Noscript`, and `Template`.
+///
+/// ```swift
+/// Head {
+///     Meta(charset: "utf-8")
+///     Title { "My Page" }
+///     Link(rel: "stylesheet", href: "/styles.css")
+/// }
+/// ```
 @resultBuilder
 public enum HeadTagBuilder {
 	public static func buildBlock<each Content: HeadElement>(
@@ -677,6 +774,18 @@ public enum HeadTagBuilder {
 	}
 }
 
+/// Head element - contains metadata about the HTML document.
+///
+/// The head section contains document metadata such as title, character encoding,
+/// stylesheets, and scripts. Content here is not displayed on the page.
+///
+/// ```swift
+/// Head {
+///     Meta(charset: "utf-8")
+///     Title { "My Website" }
+///     Link(rel: "stylesheet", href: "/main.css")
+/// }
+/// ```
 public struct Head<Content: View>: Tag {
 	public static var tag: String { "head" }
 	public var attributes: [Attribute]
@@ -688,6 +797,10 @@ public struct Head<Content: View>: Tag {
 	}
 }
 
+/// Result builder for text-only content.
+///
+/// This builder restricts content to plain strings only, ensuring that elements
+/// like `Title` and `Style` contain only text content without nested HTML elements.
 @resultBuilder
 public enum TextBuilder {
 	public static func buildBlock(_ content: String) -> String {
@@ -706,8 +819,21 @@ public enum TextBuilder {
 	}
 
 }
+
+/// Protocol for elements that are valid within the HTML head section.
+///
+/// Elements conforming to this protocol can appear inside `Head` tags, such as
+/// `Title`, `Meta`, `Link`, `Style`, and `Script`.
 public protocol HeadElement: Tag {}
 
+/// Title element - defines the document's title shown in browser tabs.
+///
+/// The title element specifies the document title that appears in the browser's
+/// title bar or tab. Each document should have exactly one title.
+///
+/// ```swift
+/// Title { "My Website - Home" }
+/// ```
 public struct Title<Content: View>: HeadElement {
 	public static var tag: String { "title" }
 	public var attributes: [Attribute]
@@ -721,12 +847,29 @@ public struct Title<Content: View>: HeadElement {
 	}
 }
 
+/// Meta element - represents document metadata.
+///
+/// Meta elements provide information about the HTML document including character
+/// encoding, viewport settings, descriptions, and other metadata.
+///
+/// ```swift
+/// Meta(charset: "utf-8")
+/// Meta(name: "viewport", content: "width=device-width, initial-scale=1")
+/// Meta(name: "description", content: "A sample website")
+/// ```
 public struct Meta: HeadElement {
 	public static var tag: String { "meta" }
 	public var attributes: [Attribute]
 	public var body: Never { fatalError() }
 	public var isEmpty: Bool { true }
 
+	/// Creates a meta element with specified attributes.
+	/// - Parameters:
+	///   - name: The metadata name
+	///   - content: The metadata value
+	///   - httpEquiv: HTTP header equivalent name
+	///   - charset: Character encoding declaration
+	///   - media: Media query for the metadata
 	public init(
 		name: String? = nil,
 		content: String? = nil,
@@ -744,13 +887,25 @@ public struct Meta: HeadElement {
 	}
 }
 
-//
+/// Link element - defines relationships between the current document and external resources.
+///
+/// Commonly used to link stylesheets, fonts, favicons, and other external resources.
+/// The `rel` attribute specifies the relationship type.
+///
+/// ```swift
+/// Link(rel: "stylesheet", href: "/styles.css")
+/// Link(rel: "icon", href: "/favicon.ico")
+/// ```
 public struct Link: HeadElement {
 	public static var tag: String { "link" }
 	public var attributes: [Attribute]
 	public var body: Never { fatalError() }
 	public var isEmpty: Bool { true }
 
+	/// Creates a link element.
+	/// - Parameters:
+	///   - rel: The relationship type (e.g., "stylesheet", "icon")
+	///   - href: The URL of the linked resource
 	public init(
 		rel: String,
 		href: String,
@@ -820,6 +975,19 @@ public struct Link: HeadElement {
 	}
 }
 
+/// Style element - contains CSS styles for the document.
+///
+/// Use this element to embed CSS directly in the HTML document.
+/// For external stylesheets, use `Link` instead.
+///
+/// ```swift
+/// Style {
+///     """
+///     body { font-family: sans-serif; }
+///     .header { color: blue; }
+///     """
+/// }
+/// ```
 public struct Style<Content: View>: HeadElement {
 	public static var tag: String { "style" }
 	public var attributes: [Attribute]
@@ -841,11 +1009,24 @@ public struct Style<Content: View>: HeadElement {
 	}
 }
 
+/// Script element - embeds or references executable JavaScript code.
+///
+/// Use this element to include JavaScript in your document, either inline or
+/// by referencing an external file with the `src` parameter.
+///
+/// ```swift
+/// Script(src: "/app.js") { "" }
+/// Script { "console.log('Hello');" }
+/// ```
 public struct Script<Content: View>: HeadElement {
 	public static var tag: String { "script" }
 	public var attributes: [Attribute]
 	public var body: Content
 
+	/// Creates a script element.
+	/// - Parameters:
+	///   - src: Optional URL of external script file
+	///   - content: Inline JavaScript code (use empty string for external scripts)
 	public init(src: String? = nil, @TextBuilder content: () -> Content) {
 		self.attributes = []
 		if let src { self.attributes.append(.valued("src", src)) }
@@ -894,12 +1075,24 @@ public struct Script<Content: View>: HeadElement {
 	}
 }
 
+/// Base element - specifies the base URL for all relative URLs in the document.
+///
+/// This element sets a default URL and/or target for all relative links in the document.
+/// Only one base element should appear in a document.
+///
+/// ```swift
+/// Base(href: "https://example.com/", target: "_blank")
+/// ```
 public struct Base: HeadElement {
 	public static var tag: String { "base" }
 	public var attributes: [Attribute]
 	public var body: Never { fatalError() }
 	public var isEmpty: Bool { true }
 
+	/// Creates a base element.
+	/// - Parameters:
+	///   - target: Default target for all links
+	///   - href: Base URL for relative URLs
 	public init(target: String? = nil, href: String? = nil) {
 		self.attributes = []
 		if let target { self.attributes.append(.valued("target", target)) }
@@ -910,6 +1103,21 @@ public struct Base: HeadElement {
 // TODO: noscript
 // TODO: template
 
+/// Body element - contains the visible content of the HTML document.
+///
+/// The body element holds all content that is displayed to users, including text,
+/// images, links, lists, and other HTML elements.
+///
+/// ```swift
+/// Body {
+///     Header {
+///         H1 { "Welcome" }
+///     }
+///     Main {
+///         P { "This is the main content." }
+///     }
+/// }
+/// ```
 public struct Body<Content: View>: Tag {
 	public static var tag: String { "body" }
 	public var attributes: [Attribute]
@@ -1597,7 +1805,10 @@ public struct Nav<Content: View>: Tag {
 	}
 }
 
-/// Aside element - represents content tangentially related to the main content
+/// Aside element - represents content tangentially related to the main content.
+///
+/// Use aside for sidebars, pull quotes, or related content that complements
+/// but is separate from the main content flow.
 public struct Aside<Content: View>: Tag {
 	public static var tag: String { "aside" }
 	public var attributes: [Attribute]
