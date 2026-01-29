@@ -98,9 +98,29 @@ extension String: View {
 	public func render() -> String { self }
 }
 
-/// Result Builders are used to create the swift dsl that generates Html
-/// Any html builtin element or composite component that has a body
-/// needs to define its result builder.
+/// Result builder for constructing HTML content with a DSL syntax.
+///
+/// `TagBuilder` enables a declarative, SwiftUI-like syntax for building HTML structures.
+/// It automatically handles multiple children, conditional rendering, and iteration.
+///
+/// This builder supports:
+/// - Multiple child elements
+/// - Optional elements with `if` statements
+/// - Conditional elements with `if-else` statements
+/// - Empty content
+///
+/// ```swift
+/// Div {
+///     H1 { "Welcome" }
+///     if showDetails {
+///         P { "Details here" }
+///     }
+///     Ul {
+///         Li { "Item 1" }
+///         Li { "Item 2" }
+///     }
+/// }
+/// ```
 @resultBuilder
 public enum TagBuilder {
 	public static func buildBlock<each Content: View>(
@@ -1204,7 +1224,16 @@ public struct Body<Content: View>: Tag {
 
 // MARK: - Inline Text Elements
 
-/// Anchor element - creates a hyperlink
+/// Anchor element - creates a hyperlink.
+///
+/// The a element creates links to other pages, files, email addresses, locations
+/// within the same page, or any other URL.
+///
+/// ```swift
+/// A(href: "https://example.com") { "Visit Example" }
+///     .target("_blank")
+///     .rel("noopener")
+/// ```
 public struct A<Content: View>: Tag {
 	public static var tag: String { "a" }
 	public var attributes: [Attribute]
@@ -1250,7 +1279,19 @@ public struct A<Content: View>: Tag {
 	}
 }
 
-/// Emphasis element - indicates stress emphasis
+/// Emphasis element - indicates stress emphasis.
+///
+/// Use em to emphasize text that should be stressed when read aloud.
+/// Typically rendered in italic, but the semantic meaning is more important
+/// than the visual presentation.
+///
+/// ```swift
+/// P {
+///     "Make sure to "
+///     Em { "save your work" }
+///     " frequently."
+/// }
+/// ```
 public struct Em<Content: View>: Tag {
 	public static var tag: String { "em" }
 	public var attributes: [Attribute]
@@ -1262,7 +1303,18 @@ public struct Em<Content: View>: Tag {
 	}
 }
 
-/// Strong element - indicates strong importance
+/// Strong element - indicates strong importance.
+///
+/// Use strong to mark text with strong importance, seriousness, or urgency.
+/// Typically rendered in bold, but the semantic meaning is more important
+/// than the visual presentation.
+///
+/// ```swift
+/// P {
+///     Strong { "Warning:" }
+///     " This action cannot be undone."
+/// }
+/// ```
 public struct Strong<Content: View>: Tag {
 	public static var tag: String { "strong" }
 	public var attributes: [Attribute]
@@ -1421,7 +1473,18 @@ public struct Time<Content: View>: Tag {
 	}
 }
 
-/// Code element - represents a fragment of computer code
+/// Code element - represents a fragment of computer code.
+///
+/// Use code for inline code snippets, variable names, function names, or any
+/// computer code within text. For multi-line code blocks, combine with Pre.
+///
+/// ```swift
+/// P {
+///     "Use the "
+///     Code { "print()" }
+///     " function to output text."
+/// }
+/// ```
 public struct Code<Content: View>: Tag {
 	public static var tag: String { "code" }
 	public var attributes: [Attribute]
@@ -1565,7 +1628,20 @@ public struct Bdo<Content: View>: Tag {
 	}
 }
 
-/// Span element - generic inline container
+/// Span element - a generic inline container.
+///
+/// The span element is an inline container with no semantic meaning.
+/// Use it to group inline content for styling or scripting purposes.
+/// For semantic inline markup, prefer elements like `Em`, `Strong`, or `Code`.
+///
+/// ```swift
+/// P {
+///     "This is "
+///     Span { "highlighted text" }
+///         .class("highlight")
+///     " in a paragraph."
+/// }
+/// ```
 public struct Span<Content: View>: Tag {
 	public static var tag: String { "span" }
 	public var attributes: [Attribute]
@@ -1603,7 +1679,27 @@ public struct Wbr: Tag {
 
 // MARK: - Table Elements
 
-/// Table element - represents tabular data
+/// Table element - represents tabular data.
+///
+/// Use table for displaying data in rows and columns. Tables should be used for
+/// data presentation, not for layout purposes.
+///
+/// ```swift
+/// Table {
+///     Thead {
+///         Tr {
+///             Th { "Name" }
+///             Th { "Age" }
+///         }
+///     }
+///     Tbody {
+///         Tr {
+///             Td { "Alice" }
+///             Td { "30" }
+///         }
+///     }
+/// }
+/// ```
 public struct Table<Content: View>: Tag {
 	public static var tag: String { "table" }
 	public var attributes: [Attribute]
@@ -1769,7 +1865,21 @@ public struct Td<Content: View>: Tag {
 
 // MARK: - Sectioning Elements
 
-/// Article element - represents a self-contained composition
+/// Article element - represents a self-contained composition.
+///
+/// Use article for content that makes sense independently, such as blog posts,
+/// news articles, forum posts, or any content that could be distributed or
+/// syndicated independently.
+///
+/// ```swift
+/// Article {
+///     H2 { "Article Title" }
+///     P { "Article content..." }
+///     Footer {
+///         "Published on January 1, 2024"
+///     }
+/// }
+/// ```
 public struct Article<Content: View>: Tag {
 	public static var tag: String { "article" }
 	public var attributes: [Attribute]
@@ -1781,7 +1891,17 @@ public struct Article<Content: View>: Tag {
 	}
 }
 
-/// Section element - represents a generic section of a document
+/// Section element - represents a thematic grouping of content.
+///
+/// Use section to group related content that has a natural heading. It's a semantic
+/// sectioning element that typically includes a heading element (h1-h6).
+///
+/// ```swift
+/// Section {
+///     H2 { "Features" }
+///     P { "Our product includes..." }
+/// }
+/// ```
 public struct Section<Content: View>: Tag {
 	public static var tag: String { "section" }
 	public var attributes: [Attribute]
@@ -1793,7 +1913,20 @@ public struct Section<Content: View>: Tag {
 	}
 }
 
-/// Nav element - represents a section with navigation links
+/// Nav element - represents a section with navigation links.
+///
+/// Use nav for major navigation blocks such as site menus, tables of contents,
+/// or page navigation. Not all groups of links need to be in a nav element.
+///
+/// ```swift
+/// Nav {
+///     Ul {
+///         Li { A(href: "/") { "Home" } }
+///         Li { A(href: "/about") { "About" } }
+///         Li { A(href: "/contact") { "Contact" } }
+///     }
+/// }
+/// ```
 public struct Nav<Content: View>: Tag {
 	public static var tag: String { "nav" }
 	public var attributes: [Attribute]
@@ -1807,8 +1940,21 @@ public struct Nav<Content: View>: Tag {
 
 /// Aside element - represents content tangentially related to the main content.
 ///
-/// Use aside for sidebars, pull quotes, or related content that complements
-/// but is separate from the main content flow.
+/// Use aside for sidebars, pull quotes, advertisements, or related content that
+/// complements but is separate from the main content flow. The content should be
+/// related to the surrounding content but could be removed without affecting the
+/// main content's meaning.
+///
+/// ```swift
+/// Aside {
+///     H3 { "Related Articles" }
+///     Ul {
+///         Li { A(href: "/article1") { "Article 1" } }
+///         Li { A(href: "/article2") { "Article 2" } }
+///     }
+/// }
+/// .class("sidebar")
+/// ```
 public struct Aside<Content: View>: Tag {
 	public static var tag: String { "aside" }
 	public var attributes: [Attribute]
@@ -1820,7 +1966,20 @@ public struct Aside<Content: View>: Tag {
 	}
 }
 
-/// Header element - represents introductory content
+/// Header element - represents introductory content.
+///
+/// Use header for introductory content or navigational aids. It typically contains
+/// headings, logos, search forms, or navigation. A header can be used multiple times
+/// in a document (e.g., for article headers).
+///
+/// ```swift
+/// Header {
+///     H1 { "Site Title" }
+///     Nav {
+///         // Navigation links
+///     }
+/// }
+/// ```
 public struct Header<Content: View>: Tag {
 	public static var tag: String { "header" }
 	public var attributes: [Attribute]
@@ -1832,7 +1991,21 @@ public struct Header<Content: View>: Tag {
 	}
 }
 
-/// Footer element - represents a footer for its nearest sectioning content
+/// Footer element - represents a footer for its nearest sectioning content.
+///
+/// Use footer for information about its containing element such as author info,
+/// copyright, related links, or contact information. A footer can be used multiple
+/// times in a document (e.g., for article footers).
+///
+/// ```swift
+/// Footer {
+///     P { "Copyright 2024 Company Name" }
+///     Address {
+///         "Contact: "
+///         A(href: "mailto:info@example.com") { "info@example.com" }
+///     }
+/// }
+/// ```
 public struct Footer<Content: View>: Tag {
 	public static var tag: String { "footer" }
 	public var attributes: [Attribute]
@@ -1844,7 +2017,19 @@ public struct Footer<Content: View>: Tag {
 	}
 }
 
-/// Address element - represents contact information
+/// Address element - represents contact information.
+///
+/// Use address to provide contact information for its nearest article or body
+/// ancestor. Typically used for author contact details or organization addresses.
+///
+/// ```swift
+/// Address {
+///     "Written by "
+///     A(href: "mailto:author@example.com") { "John Doe" }
+///     Br()
+///     "123 Main St, City, State 12345"
+/// }
+/// ```
 public struct Address<Content: View>: Tag {
 	public static var tag: String { "address" }
 	public var attributes: [Attribute]
@@ -1858,7 +2043,10 @@ public struct Address<Content: View>: Tag {
 
 // MARK: - Heading Elements
 
-/// Heading Level 1 element - represents the highest section heading
+/// Heading Level 1 element - represents the highest section heading.
+///
+/// Use h1 for the main heading of the page. There should typically be only one
+/// h1 per page for proper document structure and SEO.
 public struct H1<Content: View>: Tag {
 	public static var tag: String { "h1" }
 	public var attributes: [Attribute]
@@ -1870,7 +2058,10 @@ public struct H1<Content: View>: Tag {
 	}
 }
 
-/// Heading Level 2 element - represents a section heading
+/// Heading Level 2 element - represents a section heading.
+///
+/// Use h2 for major section headings. Headings should be used in hierarchical
+/// order (h1, then h2, then h3, etc.) for proper document structure.
 public struct H2<Content: View>: Tag {
 	public static var tag: String { "h2" }
 	public var attributes: [Attribute]
@@ -1944,7 +2135,18 @@ public struct Hgroup<Content: View>: Tag {
 
 // MARK: - Grouping Content Elements
 
-/// Paragraph element - represents a paragraph of text
+/// Paragraph element - represents a paragraph of text.
+///
+/// Use the p element to mark up paragraphs of text. It's a block-level element
+/// that creates vertical spacing before and after the content.
+///
+/// ```swift
+/// P {
+///     "This is a paragraph with "
+///     Strong { "bold text" }
+///     " and regular text."
+/// }
+/// ```
 public struct P<Content: View>: Tag {
 	public static var tag: String { "p" }
 	public var attributes: [Attribute]
@@ -1968,7 +2170,22 @@ public struct Hr: Tag {
 	}
 }
 
-/// Preformatted Text element - represents preformatted text
+/// Preformatted Text element - represents preformatted text.
+///
+/// Use pre to preserve whitespace and line breaks exactly as written in the HTML.
+/// Commonly used for code blocks, ASCII art, or any content where formatting matters.
+///
+/// ```swift
+/// Pre {
+///     Code {
+///         """
+///         function hello() {
+///             console.log("Hello!");
+///         }
+///         """
+///     }
+/// }
+/// ```
 public struct Pre<Content: View>: Tag {
 	public static var tag: String { "pre" }
 	public var attributes: [Attribute]
@@ -1980,7 +2197,20 @@ public struct Pre<Content: View>: Tag {
 	}
 }
 
-/// Block Quote element - represents a section quoted from another source
+/// Block Quote element - represents a section quoted from another source.
+///
+/// Use blockquote for extended quotations from external sources. Use the `cite`
+/// attribute to specify the source URL.
+///
+/// ```swift
+/// Blockquote {
+///     P { "The only way to do great work is to love what you do." }
+///     Footer {
+///         "— Steve Jobs"
+///     }
+/// }
+/// .cite("https://example.com/quotes")
+/// ```
 public struct Blockquote<Content: View>: Tag {
 	public static var tag: String { "blockquote" }
 	public var attributes: [Attribute]
@@ -1997,7 +2227,19 @@ public struct Blockquote<Content: View>: Tag {
 	}
 }
 
-/// Div element - generic container for flow content
+/// Division element - a generic container for flow content.
+///
+/// The div element is a block-level container with no semantic meaning.
+/// Use it to group content for styling or scripting purposes. For semantic
+/// grouping, prefer elements like `Article`, `Section`, or `Nav`.
+///
+/// ```swift
+/// Div {
+///     H2 { "Section Title" }
+///     P { "Content goes here" }
+/// }
+/// .class("container")
+/// ```
 public struct Div<Content: View>: Tag {
 	public static var tag: String { "div" }
 	public var attributes: [Attribute]
@@ -2009,7 +2251,20 @@ public struct Div<Content: View>: Tag {
 	}
 }
 
-/// Main element - represents the main content of the document
+/// Main element - represents the dominant content of the document body.
+///
+/// The main element should contain content that is unique to the document,
+/// excluding content that is repeated across pages (headers, footers, navigation).
+/// There should be only one main element per document.
+///
+/// ```swift
+/// Main {
+///     Article {
+///         H1 { "Page Title" }
+///         P { "Main content..." }
+///     }
+/// }
+/// ```
 public struct Main<Content: View>: Tag {
 	public static var tag: String { "main" }
 	public var attributes: [Attribute]
@@ -2021,7 +2276,23 @@ public struct Main<Content: View>: Tag {
 	}
 }
 
-/// Search element - represents a section containing search functionality
+/// Search element - represents a section containing search functionality.
+///
+/// Use the search element to mark up a section that contains search or filtering
+/// functionality for the site or application. This is a landmark role for accessibility.
+///
+/// ```swift
+/// Search {
+///     Form {
+///         Label { "Search:" }
+///             .for("search-input")
+///         Input(type: .text)
+///             .name("q")
+///             .id("search-input")
+///         Button(type: .submit) { "Search" }
+///     }
+/// }
+/// ```
 public struct Search<Content: View>: Tag {
 	public static var tag: String { "search" }
 	public var attributes: [Attribute]
@@ -2035,7 +2306,19 @@ public struct Search<Content: View>: Tag {
 
 // MARK: - List Elements
 
-/// Ordered List element - represents an ordered list of items
+/// Ordered List element - represents an ordered list of items.
+///
+/// Use ol for lists where the order matters (numbered lists). The browser
+/// automatically numbers the items.
+///
+/// ```swift
+/// Ol {
+///     Li { "First step" }
+///     Li { "Second step" }
+///     Li { "Third step" }
+/// }
+/// .start("5") // Start numbering from 5
+/// ```
 public struct Ol<Content: View>: Tag {
 	public static var tag: String { "ol" }
 	public var attributes: [Attribute]
@@ -2064,7 +2347,19 @@ public struct Ol<Content: View>: Tag {
 	}
 }
 
-/// Unordered List element - represents an unordered list of items
+/// Unordered List element - represents an unordered list of items.
+///
+/// Use ul for lists where the order doesn't matter (bulleted lists). Typically
+/// used for navigation menus, lists of features, or any collection of items.
+///
+/// ```swift
+/// Ul {
+///     Li { "Red" }
+///     Li { "Green" }
+///     Li { "Blue" }
+/// }
+/// .class("color-list")
+/// ```
 public struct Ul<Content: View>: Tag {
 	public static var tag: String { "ul" }
 	public var attributes: [Attribute]
@@ -2105,7 +2400,19 @@ public struct Li<Content: View>: Tag {
 	}
 }
 
-/// Description List element - represents a description list
+/// Description List element - represents a description list.
+///
+/// Use dl for name-value pairs, glossaries, metadata, or any content where
+/// each item has a term and description.
+///
+/// ```swift
+/// Dl {
+///     Dt { "HTML" }
+///     Dd { "HyperText Markup Language" }
+///     Dt { "CSS" }
+///     Dd { "Cascading Style Sheets" }
+/// }
+/// ```
 public struct Dl<Content: View>: Tag {
 	public static var tag: String { "dl" }
 	public var attributes: [Attribute]
@@ -2169,17 +2476,42 @@ public struct Figcaption<Content: View>: Tag {
 
 // MARK: - Form Elements
 
-/// Form element - represents a document section containing interactive controls
+/// Form element - represents a document section containing interactive controls.
+///
+/// Forms are used to collect user input and submit it to a server. The form can contain
+/// various input elements like text fields, checkboxes, radio buttons, and submit buttons.
+///
+/// ```swift
+/// Form(method: .post) {
+///     Label { "Name:" }
+///         .for("name")
+///     Input(type: .text)
+///         .name("name")
+///         .required()
+///     Button(type: .submit) { "Submit" }
+/// }
+/// .action("/submit")
+/// ```
 public struct Form<Content: View>: Tag {
+	/// HTTP methods for form submission.
 	public enum Method: String {
+		/// GET method - appends form data to URL
 		case get
+		/// HEAD method - requests headers only
 		case head
+		/// POST method - sends form data in request body
 		case post
+		/// PUT method - replaces target resource
 		case put
+		/// DELETE method - deletes target resource
 		case delete
+		/// CONNECT method - establishes tunnel
 		case connect
+		/// OPTIONS method - describes communication options
 		case options
+		/// TRACE method - performs message loop-back test
 		case trace
+		/// PATCH method - applies partial modifications
 		case patch
 	}
 
@@ -2250,16 +2582,35 @@ public struct Label<Content: View>: Tag {
 	}
 }
 
-/// Input element - represents a typed data field
+/// Input element - represents a typed data field.
+///
+/// The input element is used to create interactive form controls. The `type` attribute
+/// determines what kind of input control is rendered.
+///
+/// ```swift
+/// Input(type: .email)
+///     .name("email")
+///     .placeholder("user@example.com")
+///     .required()
+/// ```
 public struct Input: Tag {
+	/// Types of input controls.
 	public enum InputType: String {
+		/// Button with no default behavior
 		case button
+		/// Checkbox for boolean values
 		case checkbox
+		/// Submit button for forms
 		case submit
+		/// Email address input with validation
 		case email
+		/// URL input with validation
 		case url
+		/// Numeric input
 		case number
+		/// Single-line text input
 		case text
+		/// Password input with hidden characters
 		case password
 		// TODO: complete cases
 	}
@@ -2376,11 +2727,25 @@ public struct Input: Tag {
 	}
 }
 
-/// Button element - represents a clickable button
+/// Button element - represents a clickable button.
+///
+/// Buttons trigger actions when clicked. Unlike input buttons, button elements can
+/// contain rich content like images and formatted text.
+///
+/// ```swift
+/// Button(type: .submit) {
+///     Strong { "Send Message" }
+/// }
+/// .disabled()
+/// ```
 public struct Button<Content: View>: Tag {
+	/// Types of button behaviors.
 	public enum ButtonType: String {
+		/// Button with custom behavior (default)
 		case button
+		/// Submits the form
 		case submit
+		/// Resets form fields to default values
 		case reset
 	}
 	public static var tag: String { "button" }
@@ -2831,7 +3196,17 @@ public struct Source: Tag {
 	}
 }
 
-/// Image element - embeds an image into the document
+/// Image element - embeds an image into the document.
+///
+/// The img element is used to display images. Always include descriptive `alt`
+/// text for accessibility.
+///
+/// ```swift
+/// Img(src: "/images/logo.png", alt: "Company Logo")
+///     .width("200")
+///     .height("100")
+///     .loading("lazy")
+/// ```
 public struct Img: Tag {
 	public static var tag: String { "img" }
 	public var attributes: [Attribute]
@@ -3039,7 +3414,23 @@ public struct Object<Content: View>: Tag {
 	}
 }
 
-/// Video element - embeds a video player
+/// Video element - embeds a video player.
+///
+/// Use video to embed video content. Provide multiple source formats for
+/// better browser compatibility.
+///
+/// ```swift
+/// Video {
+///     Source(src: "movie.mp4")
+///         .type("video/mp4")
+///     Source(src: "movie.webm")
+///         .type("video/webm")
+///     "Your browser doesn't support video."
+/// }
+/// .controls()
+/// .width("640")
+/// .height("360")
+/// ```
 public struct Video<Content: View>: Tag {
 	public static var tag: String { "video" }
 	public var attributes: [Attribute]
@@ -3121,7 +3512,21 @@ public struct Video<Content: View>: Tag {
 	}
 }
 
-/// Audio element - embeds sound content
+/// Audio element - embeds sound content.
+///
+/// Use audio to embed audio content such as music, podcasts, or sound effects.
+/// Provide multiple source formats for browser compatibility.
+///
+/// ```swift
+/// Audio {
+///     Source(src: "audio.mp3")
+///         .type("audio/mpeg")
+///     Source(src: "audio.ogg")
+///         .type("audio/ogg")
+///     "Your browser doesn't support audio."
+/// }
+/// .controls()
+/// ```
 public struct Audio<Content: View>: Tag {
 	public static var tag: String { "audio" }
 	public var attributes: [Attribute]
